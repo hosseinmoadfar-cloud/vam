@@ -1,0 +1,9 @@
+{
+  "name": "مدیریت وام و اقساط",
+  "short_name": "وام و اقساط",
+  "lang": "fa", "dir": "rtl",
+  "start_url": "./index.html", "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f7", "theme_color": "#0e5a5a",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}

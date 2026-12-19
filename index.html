@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e5a5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>مدیریت وام و اقساط</title>
+<style>
+:root{
+  --ink:#1c2b36; --muted:#5f7280; --line:#d9e1e7; --bg:#f2f5f7; --card:#fff;
+  --brand:#0e5a5a; --brand-d:#0a4444; --brand-l:#e1f0ef;
+  --red:#b42318; --red-l:#fde8e6; --amber:#8a5a00; --amber-l:#fff3cf;
+  --green:#1b6b3a; --green-l:#e1f4e7; --blue:#1d5fa8; --blue-l:#e4eefa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;font-size:15px;line-height:1.7}
+header{background:var(--brand);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:1100px;margin:auto;display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+.bar h1{font-size:17px;margin:0 0 0 14px;font-weight:700}
+nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+nav a{color:#cfe6e4;text-decoration:none;padding:5px 12px;border-radius:8px}
+nav a.on,nav a:hover{background:rgba(255,255,255,.16);color:#fff}
+.unit{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:18px 14px 60px}
+h2{font-size:20px;margin:6px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:19px;font-weight:700}
+.stat.red b{color:var(--red)} .stat.green b{color:var(--green)}
+.stat.hero{background:var(--brand);border-color:var(--brand);color:#fff}
+.stat.hero small{color:#bfe0dd} .stat.hero b{font-size:26px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--muted);font-size:13px;white-space:nowrap}
+.scroll{overflow-x:auto}
+tr.paid td{background:var(--green-l)} tr.overdue td{background:var(--red-l)}
+tr.soon td{background:var(--amber-l)}
+.badge{display:inline-block;padding:1px 10px;border-radius:99px;font-size:12.5px;white-space:nowrap}
+.b-paid{background:var(--green-l);color:var(--green)} .b-overdue{background:var(--red-l);color:var(--red)}
+.b-soon{background:var(--amber-l);color:var(--amber)} .b-future{background:var(--blue-l);color:var(--blue)}
+.b-partial{background:var(--amber-l);color:var(--amber)}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--brand)}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff} .primary:hover{background:var(--brand-d)}
+.danger{color:var(--red);border-color:#efc2bd}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+form .fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+label{display:block;font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);margin-top:2px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+input.num{direction:ltr;text-align:right}
+.manual{border-color:var(--amber);background:var(--amber-l)}
+.calc{background:var(--brand-l);border-radius:12px;padding:14px;margin-top:14px}
+.note{font-size:13px;color:var(--muted)}
+.err{background:var(--red-l);color:var(--red);padding:8px 12px;border-radius:9px;margin:10px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 18px;border-radius:10px;z-index:30}
+.bars{display:flex;gap:6px;align-items:flex-end;height:150px;padding-top:8px}
+.bars div.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.bars .fill{width:100%;max-width:34px;background:var(--brand);border-radius:5px 5px 0 0;min-height:2px}
+.bars .fill.cur{background:var(--amber)}
+.bars small{font-size:11px;color:var(--muted);margin-top:3px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px;max-width:380px;width:92%;font-family:inherit;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}
+.kv div{padding:3px 0;border-bottom:1px dashed var(--line)} .kv span{color:var(--muted);font-size:13px;margin-left:6px}
+.nw{white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+@media(max-width:640px){.bar h1{width:100%;margin:0} nav{flex:none;flex-wrap:nowrap} nav a{white-space:nowrap;padding:4px 9px;font-size:14px}
+  .unit{font-size:13px;padding:4px 9px} th,td{padding:7px 6px;font-size:14px} .hm{display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>مدیریت وام و اقساط</h1>
+  <nav id="nav">
+    <a href="#/" data-r="">داشبورد</a>
+    <a href="#/loans" data-r="loans">وام‌ها</a>
+    <a href="#/new" data-r="new">ثبت وام جدید</a>
+  </nav>
+  <button class="unit" id="bk">پشتیبان‌گیری</button>
+  <button class="unit" id="rs">بازیابی</button><input type="file" id="rsf" accept=".json,application/json" hidden>
+  <button class="unit" id="unitBtn" title="تغییر واحد پول"></button>
+</div></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+
+<script>
+// ================= موتور محلی: همه‌چیز روی خود گوشی =================
+// ---------- تقویم شمسی ----------
+const Cal = (() => {
+  const fl = Math.floor;
+  function g2j(gy, gm, gd) {
+    const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 355666 + 365 * gy + fl((gy2 + 3) / 4) - fl((gy2 + 99) / 100) + fl((gy2 + 399) / 400) + gd + gdm[gm - 1];
+    let jy = -1595 + 33 * fl(days / 12053);
+    days %= 12053;
+    jy += 4 * fl(days / 1461);
+    days %= 1461;
+    if (days > 365) { jy += fl((days - 1) / 365); days = (days - 1) % 365; }
+    let jm, jd;
+    if (days < 186) { jm = 1 + fl(days / 31); jd = 1 + days % 31; }
+    else { jm = 7 + fl((days - 186) / 30); jd = 1 + (days - 186) % 30; }
+    return [jy, jm, jd];
+  }
+  function j2g(jy, jm, jd) {
+    jy += 1595;
+    let days = -355668 + 365 * jy + fl(jy / 33) * 8 + fl(((jy % 33) + 3) / 4) + jd;
+    days += jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186;
+    let gy = 400 * fl(days / 146097);
+    days %= 146097;
+    if (days > 36524) {
+      days -= 1; gy += 100 * fl(days / 36524); days %= 36524;
+      if (days >= 365) days += 1;
+    }
+    gy += 4 * fl(days / 1461);
+    days %= 1461;
+    if (days > 365) { gy += fl((days - 1) / 365); days = (days - 1) % 365; }
+    let gd = days + 1;
+    const leap = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+    const sal = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let gm = 0;
+    while (gm < 13 && gd > sal[gm]) { gd -= sal[gm]; gm++; }
+    return [gy, gm, gd];
+  }
+  const isLeap = jy => { const g = j2g(jy, 12, 30), j = g2j(...g); return j[0] === jy && j[1] === 12 && j[2] === 30; };
+  const dim = (jy, jm) => jm <= 6 ? 31 : jm <= 11 ? 30 : (isLeap(jy) ? 30 : 29);
+  const p2 = n => String(n).padStart(2, '0');
+  const isoOf = (y, m, d) => `${String(y).padStart(4, '0')}-${p2(m)}-${p2(d)}`;
+  const isoToJ = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); const [a, b, c] = g2j(y, m, d); return `${String(a).padStart(4, '0')}/${p2(b)}/${p2(c)}`; };
+  const jToIso = s => {
+    const t = String(s).trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/-/g, '/');
+    const p = t.split('/');
+    if (p.length !== 3 || p.some(x => !/^\d+$/.test(x))) throw new Error('تاریخ باید به شکل ۱۴۰۵/۰۸/۲۳ باشد');
+    const [jy, jm, jd] = p.map(Number);
+    if (jm < 1 || jm > 12 || jd < 1 || jd > dim(jy, jm)) throw new Error('تاریخ شمسی معتبر نیست');
+    return isoOf(...j2g(jy, jm, jd));
+  };
+  const addMonths = (jy, jm, jd, k) => { const t = (jm - 1) + k; const ny = jy + fl(t / 12), nm = t % 12 + 1; return [ny, nm, Math.min(jd, dim(ny, nm))]; };
+  const todayIso = () => { const d = new Date(); return isoOf(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+  return { g2j, j2g, dim, isoToJ, jToIso, addMonths, todayIso, isoOf, p2 };
+})();
+
+// ---------- محاسبه وام ----------
+function computeLoan(P, rate, n, method, interval) {
+  if (!(n > 0)) throw new Error('تعداد اقساط باید بیشتر از صفر باشد');
+  if (P < 0 || rate < 0) throw new Error('مبلغ و نرخ سود نمی‌تواند منفی باشد');
+  if (method === 'fixed') {
+    const total = Math.round(P * (1 + rate / 100 * (n * interval / 12)));
+    return [total, Math.round(total / n)];
+  }
+  if (method === 'reducing') {
+    const r = rate / 100 * interval / 12;
+    const inst = r === 0 ? Math.round(P / n) : Math.round(P * r / (1 - Math.pow(1 + r, -n)));
+    return [inst * n, inst];
+  }
+  throw new Error('روش محاسبه سود نامعتبر است');
+}
+function buildSchedule(firstIso, n, total, inst, interval) {
+  const [y, m, d] = firstIso.split('-').map(Number);
+  const [jy, jm, jd] = Cal.g2j(y, m, d);
+  const rows = []; let acc = 0;
+  for (let i = 0; i < n; i++) {
+    const [a, b, c] = Cal.addMonths(jy, jm, jd, i * interval);
+    const amount = i < n - 1 ? inst : total - acc;
+    acc += amount;
+    rows.push({no: i + 1, due_date: Cal.isoOf(...Cal.j2g(a, b, c)), amount});
+  }
+  return rows;
+}
+function resolveCalc(p, strict = true) {
+  p.installment_count = Number(p.installment_count); p.interval_months = Number(p.interval_months) || 1;
+  if (strict && (!p.name || !p.bank)) throw new Error('نام وام و نام بانک را وارد کن');
+  if (!(p.principal > 0)) throw new Error('مبلغ وام را وارد کن');
+  if (!Number.isInteger(p.installment_count) || p.installment_count < 1 || p.installment_count > 600) throw new Error('تعداد اقساط باید بین ۱ تا ۶۰۰ باشد');
+  const [at, ai] = computeLoan(p.principal, p.annual_rate, p.installment_count, p.method, p.interval_months);
+  let total = at, inst = ai;
+  const hasT = p.total_override != null, hasI = p.installment_override != null;
+  if (hasT && !hasI) { total = p.total_override; inst = Math.round(total / p.installment_count); }
+  else if (hasI && !hasT) { inst = p.installment_override; total = inst * p.installment_count; }
+  else if (hasT && hasI) { total = p.total_override; inst = p.installment_override; }
+  if (total < p.principal) throw new Error('مبلغ کل بازپرداخت نمی‌تواند کمتر از اصل وام باشد');
+  return [at, ai, total, inst];
+}
+
+function applyCustom(sched, p, total) {
+  const c = p.custom_amounts;
+  if (!Array.isArray(c) || !c.length) return [sched, total];
+  if (c.length !== sched.length) throw new Error('تعداد مبلغ‌های دستی با تعداد اقساط نمی‌خواند');
+  if (c.some(x => !Number.isInteger(x) || x <= 0)) throw new Error('مبلغ هر قسط باید عدد صحیح و بیشتر از صفر باشد');
+  const t = c.reduce((s, x) => s + x, 0);
+  if (t < p.principal) throw new Error('جمع اقساط نمی‌تواند کمتر از اصل وام باشد');
+  return [sched.map((r, i) => Object.assign({}, r, {amount: c[i]})), t];
+}
+
+// ---------- ذخیره‌سازی (IndexedDB روی گوشی) ----------
+const KEY = 'state';
+const emptyState = () => ({loans: [], insts: [], payments: [], history: [], seq: {loan: 0, inst: 0, pay: 0, hist: 0}, meta: {lastBackup: null}});
+let S = emptyState();
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('loanapp', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function loadState() {
+  try {
+    const db = await idb();
+    const v = await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(KEY); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    if (v) S = Object.assign(emptyState(), v);
+  } catch (e) { const t = localStorage.getItem(KEY); if (t) S = Object.assign(emptyState(), JSON.parse(t)); }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+}
+async function saveState() {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(S, KEY); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  } catch (e) { localStorage.setItem(KEY, JSON.stringify(S)); }
+}
+const nowStr = () => { const d = new Date(); return `${Cal.isoOf(d.getFullYear(), d.getMonth() + 1, d.getDate())} ${Cal.p2(d.getHours())}:${Cal.p2(d.getMinutes())}:${Cal.p2(d.getSeconds())}`; };
+const logH = (loan_id, action, detail = '') => S.history.push({id: ++S.seq.hist, loan_id, action, detail, created_at: nowStr()});
+const n0 = x => Number(x).toLocaleString('en-US');
+
+// ---------- خلاصه‌ها ----------
+function loanSummary(L, today) {
+  const rows = S.insts.filter(i => i.loan_id === L.id).sort((a, b) => a.no - b.no);
+  const paidCnt = rows.filter(r => r.paid_amount >= r.amount).length;
+  const over = rows.filter(r => r.paid_amount < r.amount && r.due_date < today);
+  const totalPaid = rows.reduce((s, r) => s + r.paid_amount, 0);
+  return Object.assign({}, L, {
+    paid_count: paidCnt, unpaid_count: rows.length - paidCnt, overdue_count: over.length,
+    overdue_amount: over.reduce((s, r) => s + r.amount - r.paid_amount, 0), total_paid: totalPaid,
+    remaining: L.total_repayment - totalPaid, next_amount: (rows.find(r => r.paid_amount < r.amount) || {}).amount ?? null,
+    min_inst: Math.min(...rows.map(r => r.amount)), max_inst: Math.max(...rows.map(r => r.amount)), first_due_jalali: Cal.isoToJ(L.first_due_date),
+    received_jalali: L.received_date ? Cal.isoToJ(L.received_date) : '',
+  });
+}
+function instView(r, today) {
+  const d = Object.assign({}, r), remaining = d.amount - d.paid_amount;
+  d.remaining = remaining; d.due_jalali = Cal.isoToJ(d.due_date); d.paid_jalali = d.paid_date ? Cal.isoToJ(d.paid_date) : '';
+  if (remaining <= 0) d.state = 'paid';
+  else if (d.due_date < today) d.state = 'overdue';
+  else {
+    const days = Math.round((new Date(d.due_date) - new Date(today)) / 864e5);
+    d.days_left = days; d.state = days <= 7 ? 'soon' : 'future';
+  }
+  if (d.paid_amount > 0 && remaining > 0) d.partial = true;
+  return d;
+}
+const bad = m => { throw new Error(m); };
+const getLoan = id => S.loans.find(l => l.id === Number(id)) || bad('وام پیدا نشد');
+const getInst = id => S.insts.find(i => i.id === Number(id)) || bad('قسط پیدا نشد');
+const insertSchedule = (lid, sched) => sched.forEach(r => S.insts.push({id: ++S.seq.inst, loan_id: lid, no: r.no, due_date: r.due_date, amount: r.amount, paid_amount: 0, paid_date: null, notes: ''}));
+
+// ---------- «API» محلی (همان شکل پاسخ‌های نسخه سرور) ----------
+async function api(path, opts = {}) {
+  const method = (opts.method || 'GET').toUpperCase(), body = opts.body;
+  const [pth, qs] = path.split('?'); const q = new URLSearchParams(qs || ''); const seg = pth.split('/').filter(Boolean);
+  const today = Cal.todayIso();
+  let out, dirty = false;
+
+  if (seg[0] === 'loans' && seg[1] === 'preview' && method === 'POST') {
+    const first = Cal.jToIso(body.first_due_date);
+    const [at, ai, total, inst] = resolveCalc(body, false);
+    const sched = buildSchedule(first, body.installment_count, total, inst, body.interval_months);
+    sched.forEach(r => r.due_jalali = Cal.isoToJ(r.due_date));
+    return {auto_total: at, auto_installment: ai, total, installment: inst, interest: total - body.principal, schedule: sched};
+  }
+  if (seg[0] === 'loans' && seg.length === 1 && method === 'POST') {
+    const first = Cal.jToIso(body.first_due_date);
+    const received = (body.received_date || '').trim() ? Cal.jToIso(body.received_date) : null;
+    const [, , total0, inst] = resolveCalc(body);
+    const [sched, total] = applyCustom(buildSchedule(first, body.installment_count, total0, inst, body.interval_months), body, total0);
+    const id = ++S.seq.loan;
+    S.loans.push({id, name: body.name, bank: body.bank, borrower: body.borrower || '', guarantor: body.guarantor || '', principal: body.principal,
+      annual_rate: body.annual_rate, method: body.method, total_repayment: total, installment_amount: inst, received_date: received,
+      contract_no: body.contract_no || '', account_no: body.account_no || '', first_due_date: first, installment_count: body.installment_count,
+      interval_months: body.interval_months, notes: body.notes || '', status: 'active', created_at: nowStr()});
+    insertSchedule(id, sched);
+    logH(id, 'ثبت وام', `${body.name} - ${body.bank} - مبلغ ${n0(body.principal)} - ${body.installment_count} قسط`);
+    out = {id}; dirty = true;
+  }
+  else if (seg[0] === 'loans' && seg.length === 1 && method === 'GET') {
+    const term = q.get('q') || '', bank = q.get('bank') || '', status = q.get('status') || '';
+    let loans = S.loans.filter(l => (!term || [l.bank, l.borrower, l.contract_no, l.name].some(f => (f || '').includes(term))) &&
+      (!bank || l.bank === bank) && (!status || l.status === status));
+    loans = loans.slice().sort((a, b) => b.id - a.id).map(l => loanSummary(l, today));
+    return {loans, banks: [...new Set(S.loans.map(l => l.bank))].sort()};
+  }
+  else if (seg[0] === 'loans' && seg.length === 2 && method === 'GET') {
+    const L = getLoan(seg[1]);
+    const insts = S.insts.filter(i => i.loan_id === L.id).sort((a, b) => a.no - b.no).map(r => instView(r, today));
+    const hist = S.history.filter(h => h.loan_id === L.id).sort((a, b) => b.id - a.id)
+      .map(h => Object.assign({}, h, {created_jalali: Cal.isoToJ(h.created_at.slice(0, 10)) + ' ' + h.created_at.slice(11, 16)}));
+    return {loan: loanSummary(L, today), installments: insts, history: hist};
+  }
+  else if (seg[0] === 'loans' && seg.length === 2 && method === 'PUT') {
+    const L = getLoan(seg[1]); const regen = q.get('regenerate') === 'true';
+    const first = Cal.jToIso(body.first_due_date);
+    const received = (body.received_date || '').trim() ? Cal.jToIso(body.received_date) : null;
+    const [, , total, inst] = resolveCalc(body);
+    let money;
+    if (regen) {
+      if (S.insts.some(i => i.loan_id === L.id && i.paid_amount > 0)) bad('این وام قسط پرداخت‌شده دارد؛ برای بازسازی جدول، ابتدا پرداخت‌ها را برگردان');
+      const [sched, totalC] = applyCustom(buildSchedule(first, body.installment_count, total, inst, body.interval_months), body, total);
+      S.insts = S.insts.filter(i => i.loan_id !== L.id); insertSchedule(L.id, sched);
+      money = [totalC, inst, first, body.installment_count, body.interval_months];
+    } else money = [L.total_repayment, L.installment_amount, L.first_due_date, L.installment_count, L.interval_months];
+    Object.assign(L, {name: body.name, bank: body.bank, borrower: body.borrower || '', guarantor: body.guarantor || '', principal: body.principal,
+      annual_rate: body.annual_rate, method: body.method, total_repayment: money[0], installment_amount: money[1], received_date: received,
+      contract_no: body.contract_no || '', account_no: body.account_no || '', first_due_date: money[2], installment_count: money[3],
+      interval_months: money[4], notes: body.notes || ''});
+    logH(L.id, 'ویرایش وام', regen ? 'جدول اقساط بازسازی شد' : 'اطلاعات ویرایش شد');
+    out = {ok: true}; dirty = true;
+  }
+  else if (seg[0] === 'loans' && seg.length === 2 && method === 'DELETE') {
+    const L = getLoan(seg[1]);
+    S.insts = S.insts.filter(i => i.loan_id !== L.id); S.payments = S.payments.filter(p => p.loan_id !== L.id);
+    S.loans = S.loans.filter(l => l.id !== L.id);
+    logH(null, 'حذف وام', `${L.name} (شناسه ${L.id}) حذف شد`);
+    out = {ok: true}; dirty = true;
+  }
+  else if (seg[0] === 'installments' && seg[2] === 'pay' && method === 'POST') {
+    const r = getInst(seg[1]);
+    const pdate = (body.paid_date || '').trim() ? Cal.jToIso(body.paid_date) : today;
+    const remaining = r.amount - r.paid_amount;
+    const amount = body.amount != null ? body.amount : remaining;
+    if (!(amount > 0)) bad('مبلغ پرداخت باید بیشتر از صفر باشد');
+    if (amount > remaining) bad(`مبلغ بیشتر از مانده قسط است (مانده: ${n0(remaining)})`);
+    r.paid_amount += amount; r.paid_date = pdate; if (body.notes) r.notes = body.notes;
+    S.payments.push({id: ++S.seq.pay, installment_id: r.id, loan_id: r.loan_id, amount, paid_date: pdate, created_at: nowStr()});
+    logH(r.loan_id, `${amount === remaining ? 'پرداخت کامل' : 'پرداخت جزئی'} قسط ${r.no}`,
+      `${n0(amount)} در تاریخ ${Cal.isoToJ(pdate)}${pdate < r.due_date ? ' (زودتر از موعد)' : ''}`);
+    out = {ok: true}; dirty = true;
+  }
+  else if (seg[0] === 'installments' && seg[2] === 'unpay' && method === 'POST') {
+    const r = getInst(seg[1]); const was = r.paid_amount;
+    S.payments = S.payments.filter(p => p.installment_id !== r.id); r.paid_amount = 0; r.paid_date = null;
+    logH(r.loan_id, `برگشت پرداخت قسط ${r.no}`, `مبلغ ${n0(was)} برگردانده شد`);
+    out = {ok: true}; dirty = true;
+  }
+  else if (seg[0] === 'installments' && seg[2] === 'notes' && method === 'PUT') {
+    getInst(seg[1]).notes = body.notes; out = {ok: true}; dirty = true;
+  }
+  else if (seg[0] === 'installments' && seg[2] === 'amount' && method === 'PUT') {
+    const r = getInst(seg[1]); const amount = body.amount;
+    if (!Number.isInteger(amount) || amount <= 0) bad('مبلغ قسط را درست وارد کن');
+    if (amount < r.paid_amount) bad(`مبلغ نمی‌تواند کمتر از پرداخت‌شده این قسط باشد (پرداخت‌شده: ${n0(r.paid_amount)})`);
+    const old = r.amount; r.amount = amount; r.manual = true;
+    const L = getLoan(r.loan_id);
+    L.total_repayment = S.insts.filter(i => i.loan_id === L.id).reduce((s, i) => s + i.amount, 0);
+    logH(L.id, `تغییر دستی مبلغ قسط ${r.no}`, `از ${n0(old)} به ${n0(amount)}؛ کل بازپرداخت شد ${n0(L.total_repayment)}`);
+    out = {ok: true, total: L.total_repayment}; dirty = true;
+  }
+  else if (seg[0] === 'dashboard') {
+    const [jy, jm] = Cal.g2j(...today.split('-').map(Number));
+    const ms = Cal.isoOf(...Cal.j2g(jy, jm, 1)), me = Cal.isoOf(...Cal.j2g(jy, jm, Cal.dim(jy, jm)));
+    const loans = S.loans.map(l => loanSummary(l, today));
+    const byId = Object.fromEntries(S.loans.map(l => [l.id, l]));
+    const month = S.insts.filter(i => i.due_date >= ms && i.due_date <= me).sort((a, b) => a.due_date.localeCompare(b.due_date))
+      .map(i => Object.assign(instView(i, today), {bank: byId[i.loan_id].bank, loan_name: byId[i.loan_id].name, borrower: byId[i.loan_id].borrower}));
+    const months = {};
+    S.insts.forEach(i => {
+      const [y, m] = Cal.g2j(...i.due_date.split('-').map(Number)); const k = `${y}/${Cal.p2(m)}`;
+      const d = months[k] || (months[k] = {month: k, count: 0, total: 0, unpaid: 0, unpaid_count: 0});
+      d.count++; d.total += i.amount;
+      if (i.paid_amount < i.amount) { d.unpaid += i.amount - i.paid_amount; d.unpaid_count++; }
+    });
+    const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+    const lb = S.meta.lastBackup;
+    return {
+      today_jalali: Cal.isoToJ(today), month_label: `${jy}/${Cal.p2(jm)}`,
+      active_loans: loans.filter(l => l.status === 'active').length,
+      total_principal: sum(loans, l => l.principal), total_obligation: sum(loans, l => l.total_repayment),
+      total_paid: sum(loans, l => l.total_paid), total_remaining: sum(loans, l => l.remaining),
+      unpaid_count: sum(loans, l => l.unpaid_count), overdue_count: sum(loans, l => l.overdue_count),
+      overdue_amount: sum(loans, l => l.overdue_amount),
+      month_total: sum(month, i => i.amount), month_count: month.length, month_paid: sum(month, i => i.paid_amount),
+      month_unpaid: sum(month, i => i.remaining), month_unpaid_count: month.filter(i => i.remaining > 0).length,
+      month_items: month, months: Object.keys(months).sort().map(k => months[k]),
+      has_data: S.loans.length > 0,
+      backup_days: lb ? Math.floor((Date.now() - lb) / 864e5) : null,
+    };
+  }
+  else bad('درخواست نامعتبر');
+  if (dirty) await saveState();
+  return out;
+}
+
+// ---------- پشتیبان‌گیری و بازیابی ----------
+async function doBackup() {
+  const stamp = Cal.isoToJ(Cal.todayIso()).replace(/\//g, '-');
+  S.meta.lastBackup = Date.now(); await saveState();
+  const blob = new Blob([JSON.stringify({app: 'loan-manager', version: 1, data: S})], {type: 'application/json'});
+  const file = new File([blob], `loans-backup-${stamp}.json`, {type: 'application/json'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: 'پشتیبان وام‌ها'}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function doRestore(file) {
+  const j = JSON.parse(await file.text());
+  const d = j && j.app === 'loan-manager' ? j.data : null;
+  if (!d || !Array.isArray(d.loans) || !Array.isArray(d.insts) || !d.seq) throw new Error('این فایل، پشتیبان این برنامه نیست');
+  S = Object.assign(emptyState(), d); S.meta.lastBackup = S.meta.lastBackup || Date.now();
+  logH(null, 'بازیابی از پشتیبان', `${S.loans.length} وام بازیابی شد`);
+  await saveState();
+}
+
+// ---------- ابزارها ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let unit = localStorage.getItem('unit') || 'toman';
+const mul = () => unit === 'rial' ? 10 : 1;
+const unitName = () => unit === 'rial' ? 'ریال' : 'تومان';
+const fmt = n => (Math.round(n) * mul()).toLocaleString('fa-IR');
+const money = n => fmt(n) + ' ' + unitName();
+const faDigits = s => String(s).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const toFa = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const parseMoney = s => { const t = faDigits(s).replace(/[^\d]/g, ''); return t ? Math.round(Number(t) / mul()) : null; };
+const showMoneyInput = n => n == null ? '' : (Math.round(n) * mul()).toLocaleString('en-US');
+const STATE = {paid:'پرداخت‌شده', overdue:'معوق', soon:'نزدیک سررسید', future:'آینده'};
+let todayJ = '';
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+}
+function dialog(html) { const d = $('#dlg'); d.innerHTML = html; d.showModal(); return d; }
+function ask(msg, okText = 'تأیید') {
+  return new Promise(res => {
+    const d = dialog(`<p>${esc(msg)}</p><div class="row"><button class="primary" id="y">${okText}</button><button id="n">انصراف</button></div>`);
+    d.querySelector('#y').onclick = () => { d.close(); res(true); };
+    d.querySelector('#n').onclick = () => { d.close(); res(false); };
+    d.oncancel = () => res(false);
+  });
+}
+function bindMoney(el) {
+  el.classList.add('num'); el.inputMode = 'numeric';
+  el.addEventListener('input', () => {
+    const raw = faDigits(el.value).replace(/[^\d]/g, '');
+    el.value = raw ? Number(raw).toLocaleString('en-US') : '';
+  });
+}
+document.getElementById('unitBtn').onclick = () => {
+  unit = unit === 'toman' ? 'rial' : 'toman'; localStorage.setItem('unit', unit); updUnit(); route();
+};
+const updUnit = () => $('#unitBtn').textContent = 'واحد: ' + unitName();
+
+// ---------- مسیریابی ----------
+async function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [page, id] = h.split('/');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.r === (page === 'loan' || page === 'edit' ? 'loans' : page || '')));
+  const app = $('#app');
+  try {
+    if (!page) await viewDashboard(app);
+    else if (page === 'loans') await viewLoans(app);
+    else if (page === 'new') await viewForm(app, null);
+    else if (page === 'edit') await viewForm(app, id);
+    else if (page === 'loan') await viewLoan(app, id);
+    else app.innerHTML = '<div class="empty">صفحه پیدا نشد</div>';
+  } catch (e) { app.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+window.addEventListener('hashchange', route);
+
+// ---------- داشبورد ----------
+async function viewDashboard(app) {
+  const d = await api('/dashboard'); todayJ = d.today_jalali;
+  const max = Math.max(1, ...d.months.slice(0, 12).map(m => m.total));
+  const stat = (l, v, cls = '') => `<div class="stat ${cls}"><small>${l}</small><b>${v}</b></div>`;
+  app.innerHTML = `
+    <div class="row sp"><h2>داشبورد</h2><span class="note">امروز: ${toFa(d.today_jalali)}</span></div>
+    ${backupNote(d)}
+    <div class="grid" style="margin-bottom:12px">
+      <div class="stat hero"><small>اقساط این ماه (${toFa(d.month_label)})</small><b>${money(d.month_total)}</b>
+        <small>${toFa(d.month_count)} قسط · پرداخت‌شده ${money(d.month_paid)} · مانده ${money(d.month_unpaid)}</small></div>
+      ${stat('اقساط پرداخت‌نشده این ماه', toFa(d.month_unpaid_count) + ' قسط')}
+      ${stat('اقساط معوق', toFa(d.overdue_count) + ' قسط', d.overdue_count ? 'red' : '')}
+      ${stat('مجموع مبلغ معوق', money(d.overdue_amount), d.overdue_amount ? 'red' : '')}
+    </div>
+    <div class="grid" style="margin-bottom:16px">
+      ${stat('وام‌های فعال', toFa(d.active_loans))}
+      ${stat('مجموع وام‌های دریافتی', money(d.total_principal))}
+      ${stat('مجموع تعهدات با سود', money(d.total_obligation))}
+      ${stat('مجموع پرداخت‌شده', money(d.total_paid), 'green')}
+      ${stat('بدهی باقی‌مانده', money(d.total_remaining))}
+      ${stat('کل اقساط پرداخت‌نشده', toFa(d.unpaid_count))}
+    </div>
+    <div class="card"><h3>اقساط سررسید این ماه</h3>
+      ${d.month_items.length ? `<div class="scroll"><table><thead><tr><th>بانک</th><th>وام</th><th>وام‌گیرنده</th><th>مبلغ</th><th>سررسید</th><th>وضعیت</th></tr></thead><tbody>
+      ${d.month_items.map(i => `<tr class="${i.state}"><td>${esc(i.bank)}</td><td><a href="#/loan/${i.loan_id}">${esc(i.loan_name)}</a></td><td>${esc(i.borrower)}</td>
+        <td>${money(i.amount)}</td><td>${toFa(i.due_jalali)}</td><td><span class="badge b-${i.state}">${STATE[i.state]}</span></td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">این ماه قسطی سررسید نمی‌شود.</div>'}
+    </div>
+    <div class="card"><h3>مجموع اقساط هر ماه</h3>
+      ${d.months.length ? `<div class="bars">${d.months.slice(0, 12).map(m => `<div class="col" title="${toFa(m.month)}: ${money(m.total)}">
+        <div class="fill ${m.month === d.month_label ? 'cur' : ''}" style="height:${Math.max(2, m.total / max * 100)}%"></div><small>${toFa(m.month.slice(2))}</small></div>`).join('')}</div>
+        <p class="note">ستون زرد، ماه جاری است. نمودارها و پیش‌بینی کامل‌تر در مرحله‌های بعد اضافه می‌شود.</p>` : '<div class="empty">هنوز وامی ثبت نشده.</div>'}
+    </div>`;
+}
+
+// ---------- فهرست وام‌ها ----------
+async function viewLoans(app) {
+  app.innerHTML = `<div class="row sp"><h2>وام‌ها</h2><a class="btn primary" href="#/new">ثبت وام جدید</a></div>
+    <div class="card"><div class="row">
+      <input id="q" placeholder="جست‌وجو: بانک، وام‌گیرنده، شماره قرارداد" style="flex:2;min-width:220px">
+      <select id="fb" style="flex:1;min-width:140px"><option value="">همه بانک‌ها</option></select>
+      <select id="fs" style="flex:1;min-width:140px"><option value="">همه وضعیت‌ها</option><option value="active">فعال</option></select>
+    </div></div><div id="list"></div>`;
+  let timer;
+  const load = async () => {
+    const q = encodeURIComponent($('#q').value), b = encodeURIComponent($('#fb').value), s = $('#fs').value;
+    const r = await api(`/loans?q=${q}&bank=${b}&status=${s}`);
+    const sel = $('#fb'); if (sel.options.length === 1) r.banks.forEach(x => sel.add(new Option(x, x)));
+    $('#list').innerHTML = r.loans.length ? `<div class="card scroll"><table><thead><tr><th>وام</th><th>بانک</th><th class="hm">وام‌گیرنده</th><th>قسط بعدی</th><th class="hm">پرداخت‌شده</th><th>معوق</th><th>مانده بدهی</th></tr></thead><tbody>
+      ${r.loans.map(l => `<tr><td><a href="#/loan/${l.id}">${esc(l.name)}</a><div class="note">${esc(l.contract_no)}</div></td><td>${esc(l.bank)}</td><td class="hm">${esc(l.borrower)}</td>
+        <td class="nw">${l.next_amount != null ? money(l.next_amount) : '—'}</td><td class="hm">${toFa(l.paid_count)} از ${toFa(l.installment_count)}</td>
+        <td>${l.overdue_count ? `<span class="badge b-overdue">${toFa(l.overdue_count)} قسط</span>` : '—'}</td><td>${money(l.remaining)}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="card empty">وامی پیدا نشد.</div>';
+  };
+  $('#q').oninput = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+  $('#fb').onchange = $('#fs').onchange = load;
+  await load();
+}
+
+// ---------- جزئیات وام و اقساط ----------
+async function viewLoan(app, id) {
+  const {loan: l, installments: ins, history} = await api('/loans/' + id);
+  const d0 = await api('/dashboard'); todayJ = d0.today_jalali;
+  const methodName = l.method === 'fixed' ? 'سود ثابت (ساده)' : 'سود بر مبنای مانده بدهی';
+  app.innerHTML = `
+    <div class="row sp"><h2>${esc(l.name)} <span class="note">· ${esc(l.bank)}</span></h2>
+      <div class="row"><a class="btn" href="#/edit/${l.id}">ویرایش</a><button class="danger" id="del">حذف وام</button></div></div>
+    <div class="grid" style="margin-bottom:14px">
+      <div class="stat"><small>مانده بدهی</small><b>${money(l.remaining)}</b></div>
+      <div class="stat green"><small>پرداخت‌شده</small><b>${toFa(l.paid_count)} از ${toFa(l.installment_count)} قسط</b></div>
+      <div class="stat ${l.overdue_count ? 'red' : ''}"><small>معوق</small><b>${toFa(l.overdue_count)} قسط${l.overdue_count ? ' · ' + money(l.overdue_amount) : ''}</b></div>
+      <div class="stat"><small>پرداخت‌نشده</small><b>${toFa(l.unpaid_count)} قسط</b></div>
+    </div>
+    <div class="card"><h3>مشخصات وام</h3><div class="kv">
+      <div><span>وام‌گیرنده</span>${esc(l.borrower) || '—'}</div><div><span>ضامن</span>${esc(l.guarantor) || '—'}</div>
+      <div><span>مبلغ وام</span>${money(l.principal)}</div><div><span>نرخ سود</span>${toFa(l.annual_rate)}٪ · ${methodName}</div>
+      <div><span>کل بازپرداخت</span>${money(l.total_repayment)}</div><div><span>مبلغ قسط</span>${l.min_inst === l.max_inst ? money(l.min_inst) : 'متغیر: ' + money(l.min_inst) + ' تا ' + money(l.max_inst)}</div>
+      <div><span>تاریخ دریافت</span>${toFa(l.received_jalali) || '—'}</div><div><span>شروع اولین قسط</span>${toFa(l.first_due_jalali)}</div>
+      <div><span>شماره قرارداد</span>${esc(l.contract_no) || '—'}</div><div><span>حساب واریز اقساط</span>${esc(l.account_no) || '—'}</div>
+      <div><span>فاصله اقساط</span>${toFa(l.interval_months)} ماه</div>
+      ${l.notes ? `<div style="grid-column:1/-1"><span>توضیحات</span>${esc(l.notes)}</div>` : ''}</div></div>
+    <div class="card"><h3>جدول اقساط</h3><div class="scroll"><table><thead><tr><th>پرداخت</th><th>#</th><th>سررسید</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ پرداخت</th><th>توضیحات</th><th></th></tr></thead><tbody>
+      ${ins.map(i => `<tr class="${i.state}"><td><input type="checkbox" data-id="${i.id}" ${i.state === 'paid' ? 'checked' : ''} style="width:20px;height:20px" aria-label="قسط ${i.no} پرداخت شد"></td>
+        <td>${toFa(i.no)}</td><td class="nw">${toFa(i.due_jalali)}</td><td class="nw">${money(i.amount)}${i.manual ? ' <span class="badge b-soon">دستی</span>' : ''}</td>
+        <td><span class="badge b-${i.state}">${STATE[i.state]}</span>${i.partial ? ` <span class="badge b-partial">جزئی: ${fmt(i.paid_amount)}</span>` : ''}</td>
+        <td>${toFa(i.paid_jalali) || '—'}</td>
+        <td><input value="${esc(i.notes)}" data-note="${i.id}" placeholder="—" style="min-width:110px;margin:0"></td>
+        <td class="nw"><button data-amt="${i.id}" data-no="${i.no}" data-amount="${i.amount}" data-paid="${i.paid_amount}">ویرایش مبلغ</button> ${i.state !== 'paid' ? `<button data-part="${i.id}" data-rem="${i.remaining}" data-no="${i.no}">پرداخت دلخواه</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div></div>
+    <div class="card"><h3>تاریخچه تغییرات و پرداخت‌ها</h3>${history.length ? `<table><tbody>${history.map(h =>
+      `<tr><td class="note" style="white-space:nowrap">${toFa(h.created_jalali)}</td><td>${esc(h.action)}</td><td class="note">${toFa(esc(h.detail))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">—</div>'}</div>`;
+
+  $('#del').onclick = async () => {
+    if (!await ask(`وام «${l.name}» با همه اقساطش حذف شود؟ این کار برگشت‌پذیر نیست (پیشنهاد: قبلش پشتیبان بگیر).`, 'حذف کن')) return;
+    await api('/loans/' + id, {method: 'DELETE'}); toast('وام حذف شد'); location.hash = '#/loans';
+  };
+  app.querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = async () => {
+    try {
+      if (cb.checked) { await api(`/installments/${cb.dataset.id}/pay`, {method: 'POST', body: {}}); toast('قسط پرداخت‌شده ثبت شد'); }
+      else {
+        if (!await ask('پرداخت این قسط برگردانده شود؟ همه مبالغ پرداختی آن پاک می‌شود.')) { cb.checked = true; return; }
+        await api(`/installments/${cb.dataset.id}/unpay`, {method: 'POST'}); toast('پرداخت برگشت خورد');
+      }
+      viewLoan(app, id);
+    } catch (e) { toast(e.message); viewLoan(app, id); }
+  });
+  app.querySelectorAll('[data-note]').forEach(inp => inp.onchange = async () => {
+    await api(`/installments/${inp.dataset.note}/notes`, {method: 'PUT', body: {notes: inp.value}}); toast('توضیح ذخیره شد');
+  });
+  app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
+    const rem = Number(b.dataset.rem);
+    const d = dialog(`<h3>پرداخت قسط ${toFa(b.dataset.no)}</h3>
+      <label>مبلغ (${unitName()}) — مانده: ${money(rem)}<input id="pa" value="${showMoneyInput(rem)}"></label>
+      <label style="margin-top:8px">تاریخ پرداخت (شمسی)<input id="pd" class="num" value="${esc(toFa(todayJ))}" placeholder="۱۴۰۵/۰۸/۲۳"></label>
+      <div id="pe"></div><div class="row" style="margin-top:12px"><button class="primary" id="ok">ثبت پرداخت</button><button id="no">انصراف</button></div>`);
+    bindMoney(d.querySelector('#pa'));
+    d.querySelector('#no').onclick = () => d.close();
+    d.querySelector('#ok').onclick = async () => {
+      try {
+        await api(`/installments/${b.dataset.part}/pay`, {method: 'POST', body: {amount: parseMoney(d.querySelector('#pa').value), paid_date: faDigits(d.querySelector('#pd').value)}});
+        d.close(); toast('پرداخت ثبت شد'); viewLoan(app, id);
+      } catch (e) { d.querySelector('#pe').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    };
+  });
+  app.querySelectorAll('[data-amt]').forEach(b => b.onclick = () => {
+    const paid = Number(b.dataset.paid);
+    const d = dialog(`<h3>ویرایش مبلغ قسط ${toFa(b.dataset.no)}</h3>
+      <label>مبلغ جدید (${unitName()})<input id="na" value="${showMoneyInput(Number(b.dataset.amount))}"></label>
+      ${paid ? `<div class="note">از این قسط ${money(paid)} پرداخت شده؛ مبلغ نمی‌تواند کمتر از آن باشد.</div>` : ''}
+      <div class="note">کل بازپرداخت وام و مانده بدهی خودکار به‌روز می‌شود.</div>
+      <div id="ne"></div><div class="row" style="margin-top:12px"><button class="primary" id="ok">ذخیره</button><button id="no">انصراف</button></div>`);
+    bindMoney(d.querySelector('#na'));
+    d.querySelector('#no').onclick = () => d.close();
+    d.querySelector('#ok').onclick = async () => {
+      try {
+        await api(`/installments/${b.dataset.amt}/amount`, {method: 'PUT', body: {amount: parseMoney(d.querySelector('#na').value)}});
+        d.close(); toast('مبلغ قسط تغییر کرد'); viewLoan(app, id);
+      } catch (e) { d.querySelector('#ne').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    };
+  });
+}
+
+// ---------- فرم وام ----------
+async function viewForm(app, id) {
+  const edit = id != null;
+  let L = {name:'', bank:'', borrower:'', guarantor:'', principal:null, annual_rate:0, method:'fixed', received_jalali:'', contract_no:'',
+    account_no:'', first_due_jalali:'', installment_count:12, interval_months:1, notes:''};
+  let locked = false;
+  const dd = await api('/dashboard'); todayJ = dd.today_jalali;
+  if (edit) {
+    const r = await api('/loans/' + id); L = r.loan;
+    locked = r.installments.some(i => i.paid_amount > 0);
+  }
+  const man = {total: false, inst: false};
+  let allowRegen = !edit;
+  const v = (k) => esc(L[k] ?? '');
+  app.innerHTML = `<h2>${edit ? 'ویرایش وام' : 'ثبت وام جدید'}</h2>
+  <form class="card" id="f" autocomplete="off">
+    <div class="fields">
+      <label>نام وام *<input id="name" value="${v('name')}" required></label>
+      <label>بانک پرداخت‌کننده *<input id="bank" value="${v('bank')}" required></label>
+      <label>وام‌گیرنده<input id="borrower" value="${v('borrower')}"></label>
+      <label>ضامن<input id="guarantor" value="${v('guarantor')}"></label>
+      <label>شماره قرارداد<input id="contract_no" value="${v('contract_no')}"></label>
+      <label>شماره حساب واریز اقساط<input id="account_no" class="num" value="${v('account_no')}"></label>
+      <label>تاریخ دریافت وام (شمسی)<input id="received" class="num" value="${esc(toFa(L.received_jalali || ''))}" placeholder="${toFa(todayJ)}"></label>
+    </div>
+    ${edit ? `<div class="card" style="margin:14px 0 0;background:var(--amber-l)"><label style="color:var(--ink)"><input type="checkbox" id="regen" style="width:auto" ${locked ? 'disabled' : ''}> بخش مالی را تغییر می‌دهم و جدول اقساط دوباره ساخته شود</label>
+      <div class="note">${locked ? 'این وام قسط پرداخت‌شده دارد؛ برای تغییر مبالغ و جدول، اول پرداخت‌ها را برگردان.' : 'بدون این تیک، مبالغ و جدول اقساط دست نمی‌خورد. (با تیک، مبلغ‌هایی که دستی عوض کرده‌ای هم دوباره ساخته می‌شوند.)'}</div></div>` : ''}
+    <div id="fin"><div class="fields" style="margin-top:14px">
+      <label>مبلغ وام (${unitName()}) *<input id="principal" value="${showMoneyInput(L.principal)}"></label>
+      <label>نرخ سود سالانه (٪)<input id="rate" class="num" value="${L.annual_rate}"></label>
+      <label>روش محاسبه سود<select id="method"><option value="fixed">سود ثابت (ساده)</option><option value="reducing">سود بر مبنای مانده بدهی</option></select></label>
+      <label>تعداد اقساط *<input id="count" class="num" value="${L.installment_count}"></label>
+      <label>فاصله بین اقساط (ماه)<input id="interval" class="num" value="${L.interval_months}"></label>
+      <label>تاریخ اولین قسط (شمسی) *<input id="first" class="num" value="${esc(toFa(L.first_due_jalali || ''))}" placeholder="${toFa(todayJ)}"></label>
+    </div>
+    <div class="calc"><h3>محاسبه</h3><div class="fields">
+      <label>کل بازپرداخت با سود (${unitName()})<input id="total"></label>
+      <label>مبلغ هر قسط (${unitName()})<input id="inst"></label>
+      <div><label>سود کل</label><b id="interest">—</b><div class="note" id="autoInfo"></div></div></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="reset" hidden>برگشت به محاسبه خودکار</button></div>
+      <div class="note">اگر یکی از دو عدد بالا را خودت عوض کنی، همان می‌ماند و بازنویسی نمی‌شود، مگر خودت دکمه «برگشت به محاسبه خودکار» را بزنی. قسط آخر اختلاف گرد کردن را جذب می‌کند.</div></div></div>
+    <label style="margin-top:14px">توضیحات<textarea id="notes" rows="2">${v('notes')}</textarea></label>
+    <div id="err"></div>
+    <div class="row" style="margin-top:14px"><button class="primary" type="submit">${edit ? 'ذخیره تغییرات' : 'ثبت وام'}</button><a class="btn" href="#/${edit ? 'loan/' + id : 'loans'}">انصراف</a></div>
+  </form>
+  <div class="card" id="prevCard" hidden><h3>پیش‌نمایش جدول اقساط</h3><div class="scroll" id="prev"></div></div>`;
+  $('#method').value = L.method;
+  ['principal', 'total', 'inst'].forEach(k => bindMoney($('#' + k)));
+
+  const setFin = on => { $('#fin').querySelectorAll('input,select').forEach(e => e.disabled = !on); $('#fin').style.opacity = on ? 1 : .6; };
+  if (edit) { setFin(false); $('#regen').onchange = e => { allowRegen = e.target.checked; setFin(allowRegen); if (allowRegen) refresh(); }; }
+
+  const baseBody = () => ({
+    name: $('#name').value.trim(), bank: $('#bank').value.trim(), borrower: $('#borrower').value.trim(),
+    guarantor: $('#guarantor').value.trim(), contract_no: $('#contract_no').value.trim(), account_no: faDigits($('#account_no').value.trim()),
+    received_date: faDigits($('#received').value.trim()), notes: $('#notes').value,
+    principal: parseMoney($('#principal').value) ?? 0, annual_rate: Number(faDigits($('#rate').value) || 0),
+    method: $('#method').value, installment_count: Number(faDigits($('#count').value) || 0),
+    interval_months: Number(faDigits($('#interval').value) || 1), first_due_date: faDigits($('#first').value.trim()),
+    total_override: man.total ? parseMoney($('#total').value) : null,
+    installment_override: man.inst ? parseMoney($('#inst').value) : null,
+  });
+  let lastSched = [], custom = {};
+  const customList = () => allowRegen && Object.keys(custom).length ? lastSched.map((s, i) => custom[i] ?? s.amount) : null;
+  const body = () => Object.assign(baseBody(), customList() ? {custom_amounts: customList()} : {});
+  const sumNow = () => lastSched.reduce((s, r, i) => s + (custom[i] ?? r.amount), 0);
+  function renderPrev() {
+    const has = Object.keys(custom).length > 0;
+    $('#prev').innerHTML = (has ? `<div class="row sp" style="margin-bottom:8px"><span class="note">اقساط زردرنگ را دستی تغییر دادی. جمع اقساط: <b>${money(sumNow())}</b></span>
+        <button type="button" id="resetAll">برگشت همه اقساط به حالت خودکار</button></div>`
+      : '<div class="note" style="margin-bottom:8px">می‌توانی مبلغ هر قسط را همین‌جا دستی عوض کنی.</div>') +
+      `<table><thead><tr><th>#</th><th>سررسید</th><th>مبلغ (${unitName()})</th></tr></thead><tbody>${lastSched.map((s, i) =>
+        `<tr><td>${toFa(s.no)}</td><td class="nw">${toFa(s.due_jalali)}</td><td><input data-i="${i}" class="${custom[i] != null ? 'manual' : ''}" value="${showMoneyInput(custom[i] ?? s.amount)}" style="margin:0;min-width:120px"></td></tr>`).join('')}</tbody></table>`;
+    $('#prev').querySelectorAll('input[data-i]').forEach(inp => {
+      bindMoney(inp);
+      inp.onchange = () => {
+        const i = Number(inp.dataset.i), v = parseMoney(inp.value);
+        if (v == null || v <= 0 || v === lastSched[i].amount) delete custom[i]; else custom[i] = v;
+        renderPrev();
+      };
+    });
+    const ra = $('#resetAll'); if (ra) ra.onclick = () => { custom = {}; refresh(); };
+    $('#total').readOnly = $('#inst').readOnly = has;
+    if (has) { $('#total').value = showMoneyInput(sumNow()); $('#interest').textContent = money(sumNow() - (parseMoney($('#principal').value) || 0)); }
+  }
+  let seq = 0;
+  async function refresh() {
+    if (!allowRegen) return;
+    const b = baseBody(), my = ++seq;
+    if (!b.principal || b.installment_count < 1 || !b.first_due_date) return;
+    try {
+      const r = await api('/loans/preview', {method: 'POST', body: b});
+      if (my !== seq) return;
+      $('#err').innerHTML = '';
+      if (!man.total) $('#total').value = showMoneyInput(r.total);
+      if (!man.inst) $('#inst').value = showMoneyInput(r.installment);
+      $('#interest').textContent = money(r.interest);
+      $('#autoInfo').textContent = (man.total || man.inst) ? `محاسبه خودکار: کل ${money(r.auto_total)} · قسط ${money(r.auto_installment)}` : '';
+      $('#reset').hidden = !(man.total || man.inst);
+      $('#total').classList.toggle('manual', man.total); $('#inst').classList.toggle('manual', man.inst);
+      lastSched = r.schedule; $('#prevCard').hidden = false; renderPrev();
+    } catch (e) { if (my === seq) { $('#err').innerHTML = `<div class="err">${esc(e.message)}</div>`; $('#prevCard').hidden = true; } }
+  }
+  ['principal', 'rate', 'method', 'count', 'interval', 'first'].forEach(k => $('#' + k).addEventListener('input', refresh));
+  $('#total').addEventListener('input', () => { man.total = true; man.inst = false; refresh(); });
+  $('#inst').addEventListener('input', () => { man.inst = true; man.total = false; refresh(); });
+  $('#reset').onclick = () => { man.total = man.inst = false; refresh(); };
+  if (edit) {
+    $('#total').value = showMoneyInput(L.total_repayment); $('#inst').value = showMoneyInput(L.installment_amount);
+    $('#interest').textContent = money(L.total_repayment - L.principal);
+  }
+
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const b = body();
+      if (edit && !allowRegen) { b.total_override = L.total_repayment; b.installment_override = L.installment_amount; }
+      if (edit) { await api(`/loans/${id}?regenerate=${allowRegen}`, {method: 'PUT', body: b}); toast('ذخیره شد'); location.hash = '#/loan/' + id; }
+      else { const r = await api('/loans', {method: 'POST', body: b}); toast('وام ثبت شد'); location.hash = '#/loan/' + r.id; }
+    } catch (er) { $('#err').innerHTML = `<div class="err">${esc(er.message)}</div>`; }
+  };
+}
+
+const backupNote = d => {
+  if (!d.has_data) return '';
+  if (d.backup_days !== null && d.backup_days < 30) return '';
+  return `<div class="card" style="background:var(--amber-l);border-color:#e6c86e"><b>اطلاعات فقط روی همین گوشی ذخیره شده.</b>
+    <div class="note" style="color:var(--ink)">${d.backup_days === null ? 'هنوز پشتیبان نگرفتی.' : 'آخرین پشتیبان ' + toFa(d.backup_days) + ' روز پیش بوده.'} اگه مرورگر پاک بشه یا گوشی عوض بشه، اطلاعات از بین می‌ره.</div>
+    <button class="primary" style="margin-top:8px" onclick="doBackup().then(()=>route())">همین حالا پشتیبان بگیر</button></div>`;
+};
+$('#bk').onclick = async () => { try { await doBackup(); toast('پشتیبان ساخته شد'); if (!location.hash || location.hash === '#/') route(); } catch (e) { toast(e.message); } };
+$('#rs').onclick = () => $('#rsf').click();
+$('#rsf').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!await ask('همه اطلاعات فعلی با اطلاعات این فایل پشتیبان جایگزین می‌شود. ادامه بدهم؟', 'بازیابی کن')) return;
+  try { await doRestore(f); toast('اطلاعات بازیابی شد'); location.hash = '#/'; route(); } catch (er) { toast(er.message); }
+};
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => { await loadState(); updUnit(); route(); })();
+</script>
+</body>
+</html>
